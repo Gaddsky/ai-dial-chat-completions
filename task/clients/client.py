@@ -33,11 +33,20 @@ class DialClient(BaseClient):
             stream=True
         )
         message_chunks = []
+        string_length = 0
         async for chunk in chunks:
             choice = next(iter(chunk.choices))
             chunk_text = choice.delta.content
             if chunk_text and chunk_text.strip():
                 message_chunks.append(chunk_text)
+                if "\n" in chunk_text:
+                    string_length = 0
+                else:
+                    string_length += len(chunk_text)
+                if string_length > 150:
+                    print()
+                    string_length = 0
+                    chunk_text = chunk_text.lstrip()
                 print(chunk_text, end="")
         print()
         if message_chunks:
